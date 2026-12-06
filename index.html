@@ -17,9 +17,9 @@ h1.title,.head h2,.nameplate .nm,.stop .place{text-wrap:balance}
 .nameplate .role,.nameplate .trait,.greet-status,.tip{text-wrap:balance}
 .nobreak{white-space:nowrap}
 body{font-family:"Noto Sans SC",system-ui,sans-serif;background:#0a0616;color:#fff;overflow:hidden}
-button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 img.px{image-rendering:pixelated}
-#app{position:relative;width:100%;max-width:430px;height:100dvh;margin:0 auto;background:var(--night);overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.06)}
+#app{position:relative;width:100%;max-width:430px;height:100vh;height:-webkit-fill-available;height:calc(var(--app-h,1vh)*100);height:100dvh;margin:0 auto;background:var(--night);overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.06)}
 .stars-bg{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
 .stars-bg i{position:absolute;background:#fff;animation:tw 2.6s steps(2) infinite}
 .stars-bg i.plus{background:none}.stars-bg i.plus::before,.stars-bg i.plus::after{content:"";position:absolute;background:#ffe9f3}
@@ -39,7 +39,7 @@ img.px{image-rendering:pixelated}
 .music-btn.playing .dot{background:#4ade80;animation:blink 0.8s steps(2) infinite}
 .music-btn.need-tap{border-color:var(--gold);color:var(--gold);animation:pulse 1.1s steps(2) infinite}
 @keyframes blink{50%{opacity:.4}}
-.screen{position:absolute;inset:0;display:none;flex-direction:column;z-index:2;padding-top:62px}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;z-index:2;padding-top:calc(62px + env(safe-area-inset-top,0px))}
 .screen.active{display:flex;animation:in .28s steps(6)}
 @keyframes in{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
 .screen-inner{flex:1;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;padding:4px 16px 20px;scrollbar-width:none;min-height:0}
@@ -64,6 +64,9 @@ img.px{image-rendering:pixelated}
 .btn.gold{background:linear-gradient(180deg,#ffd166,#f0932b);color:#3d2400}
 .btn.violet{background:linear-gradient(180deg,#b79af0,#7c5cd6)}
 .btn:disabled{filter:grayscale(.7);opacity:.45}
+.btn.locked{filter:grayscale(.7);opacity:.45}
+.shake{animation:shakeA .32s steps(4)}
+@keyframes shakeA{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .btn.pulse{animation:pulse 1.1s steps(2) infinite}
 @keyframes pulse{50%{filter:brightness(1.18)}}
 .ghost{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;border:3px solid #574a80;color:#cfc3ec;font-size:13.5px;font-weight:700;padding:10px;background:rgba(255,255,255,.04)}
@@ -207,6 +210,7 @@ canvas{display:block;width:100%;height:100%}
 .decor-controls button{border:3px solid #574a80;background:rgba(255,255,255,.05);color:#e9e2ff;font-size:12.5px;font-weight:800;padding:8px 11px;min-height:40px}
 .decor-controls button.go{border-color:var(--edge);background:linear-gradient(180deg,#ffd166,#f0932b);color:#3d2400;font-weight:900}
 .decor-controls button:disabled{opacity:.4}
+.decor-controls button.locked{opacity:.4}
 .toppings-on span{pointer-events:auto;cursor:grab;touch-action:none;transform:translate(-50%,-50%);user-select:none;-webkit-user-select:none}
 .drag-ghost{position:fixed;z-index:99;font-size:30px;pointer-events:none;transform:translate(-50%,-50%);filter:drop-shadow(3px 3px 0 rgba(0,0,0,.4))}
 .wish-custom{display:none;gap:7px;width:100%;margin-top:8px}
@@ -276,7 +280,7 @@ canvas{display:block;width:100%;height:100%}
 #s0 .rpg{min-height:76px;margin-top:12px}
 #s0 .rpg p{min-height:42px;font-size:14px}
 #s0 .greet-status{margin-top:8px;font-size:12.5px}
-@media (max-height:760px){.duo{max-width:324px}h1.title{font-size:26px;margin:6px 0 2px}.rpg{min-height:76px}.rpg p{min-height:44px;font-size:14px}.canvas-box{min-height:180px}}
+@media (max-height:760px){.duo{max-width:324px}h1.title{font-size:26px;margin:6px 0 2px}.rpg{min-height:76px}.rpg p{min-height:44px;font-size:14px}.canvas-box{min-height:150px}.story-line p{min-height:32px}#s2 .head{margin-bottom:4px}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -313,7 +317,7 @@ canvas{display:block;width:100%;height:100%}
   </button>
   <div class="clue"><b>线索 0</b><span>两只兔子长得一模一样，只是一个粉、一个紫——就像我们：两个名字，同一种陪伴。</span></div>
 </div>
-<div class="screen-foot"><button class="btn" id="toS1" disabled>先和她们打个招呼 ▶</button></div>
+<div class="screen-foot"><button class="btn locked" id="toS1" aria-disabled="true">先和她们打个招呼 ▶</button></div>
 </section>
 
 <!-- S1 · 第一年：为什么是切水果 -->
@@ -335,7 +339,7 @@ canvas{display:block;width:100%;height:100%}
   </button>
   <div class="clue"><b>线索 1</b><span>把这段对话聊完，果筐就会搬出来——<span class="items">🍉 →</span> 下一站：你亲手切。</span></div>
 </div>
-<div class="screen-foot"><button class="btn" id="toS2" disabled>先把话聊完 ▶</button><button class="ghost" id="backS1">← 回到标题</button></div>
+<div class="screen-foot"><button class="btn locked" id="toS2" aria-disabled="true">先把话聊完 ▶</button><button class="ghost" id="backS1">← 回到标题</button></div>
 </section>
 
 <!-- S2 · 切水果 -->
@@ -366,7 +370,7 @@ canvas{display:block;width:100%;height:100%}
 <div class="screen-foot">
   <div style="display:grid;grid-template-columns:1fr 1.5fr;gap:8px">
     <button class="ghost" id="restartBtn">↺ 重开</button>
-    <button class="btn gold" id="toS3" disabled>口袋装满 → 带着它们出发 ▶</button>
+    <button class="btn gold locked" id="toS3" aria-disabled="true">口袋装满 → 带着它们出发 ▶</button>
   </div>
   <button class="ghost" id="skipGame" style="border:none;min-height:34px;font-size:12.5px;color:#9c8bc4">先去下一站 →（回来还能接着切）</button>
 </div>
@@ -394,7 +398,7 @@ canvas{display:block;width:100%;height:100%}
   </div><div style="height:6px"></div></div>
   <div class="clue"><b>线索 2</b><span>看完的站会亮起金点。全部看完，蛋糕就端上来了。</span><span style="margin-left:auto;font-weight:900;color:var(--gold)" id="mapCount">已看 1 / 7</span></div>
 </div>
-<div class="screen-foot"><button class="btn" id="toS35" disabled>先把每一站看完 ▶</button><button class="ghost" id="skipMap" style="border:none;min-height:34px;font-size:12.5px;color:#9c8bc4">先去吃蛋糕 →</button></div>
+<div class="screen-foot"><button class="btn locked" id="toS35" aria-disabled="true">先把每一站看完 ▶</button><button class="ghost" id="skipMap" style="border:none;min-height:34px;font-size:12.5px;color:#9c8bc4">先去吃蛋糕 →</button></div>
 </section>
 
 <!-- S4 · 蛋糕 -->
@@ -411,7 +415,7 @@ canvas{display:block;width:100%;height:100%}
     <div class="decor-controls show" id="decorControls">
       <button id="undoFruit" type="button">↩ 撤回一个</button>
       <button id="clearFruit" type="button">✕ 清空重摆</button>
-      <button id="finishDecor" type="button" class="go" disabled>还差 3 个水果</button>
+      <button id="finishDecor" type="button" class="go locked" aria-disabled="true">还差 3 个水果</button>
     </div>
     <button class="btn gold light-all" id="lightAllBtn" type="button">🕯️ 点我 · 一次点亮 5 根蜡烛</button>
     <div class="candles" id="candles"><i></i><i></i><i></i><i></i><i></i></div>
@@ -484,6 +488,11 @@ canvas{display:block;width:100%;height:100%}
 "use strict";
 /* day count: 2026-12-06 (Asia/Shanghai) = 5942, +1 per Shanghai day. The letter itself stays "写于第 5942 天". */
 (function(){try{var p=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Shanghai',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date());var y=0,m=0,d=0;p.forEach(function(x){if(x.type==='year')y=+x.value;else if(x.type==='month')m=+x.value;else if(x.type==='day')d=+x.value;});if(!y)return;var diff=Math.round((Date.UTC(y,m-1,d)-Date.UTC(2026,11,6))/864e5);document.querySelectorAll('.day-num').forEach(function(el){el.textContent=5942+diff;});}catch(e){}})();
+/* 视口高度兜底：老手机浏览器不认 100dvh 时，用 JS 量到的真实高度撑起游戏框，避免整页塌成一团重叠 */
+function setAppH(){var h=window.innerHeight||0;if(h>0)document.documentElement.style.setProperty('--app-h',(h*0.01)+'px');}
+window.addEventListener('resize',setAppH);
+window.addEventListener('orientationchange',function(){setTimeout(setAppH,80);});
+setAppH();
 var sf=document.getElementById('starfield');
 for(var i=0;i<46;i++){var s=document.createElement('i');var sz=Math.random()>.78?8:3;s.style.width=sz+'px';s.style.height=sz+'px';if(sz===8)s.className='plus';s.style.left=(Math.random()*100)+'%';s.style.top=(Math.random()*100)+'%';s.style.animationDelay=(Math.random()*2.6)+'s';if(Math.random()>.62)s.style.background='#ffd9e6';sf.appendChild(s);}
 
@@ -493,6 +502,9 @@ var dots=document.querySelectorAll('#thread i');
 function show(id){screens.forEach(function(x){document.getElementById(x).classList.toggle('active',x===id);});var idx=screens.indexOf(id);dots.forEach(function(el,i){el.className=i<idx?'done':(i===idx?'on':'');});if(id==='s2')setTimeout(fitCanvas,60);window.scrollTo(0,0);}
 var toastEl=document.getElementById('toast'),toastT=null;
 function toast(msg){toastEl.textContent=msg;toastEl.classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){toastEl.classList.remove('show');},2600);}
+/* 未解锁的主按钮不用 disabled（点了没反应像坏了）：改成 locked 样式，点它会抖一下并说明还差什么 */
+function setLocked(el,locked){if(!el)return;el.classList.toggle('locked',!!locked);el.setAttribute('aria-disabled',locked?'true':'false');}
+function lockedTap(el,msg){if(!el||!el.classList.contains('locked'))return false;el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');toast(msg);sndPop();return true;}
 
 /* ============ AUDIO — 背景音乐（最开始的八音盒小调）+ 游戏音效 + 经典生日歌 ============
    背景音乐换回游戏最一开始的那首：C–Am–F–G 的八音盒循环，清脆柔和、
@@ -503,10 +515,11 @@ function toast(msg){toastEl.textContent=msg;toastEl.classList.add('show');clearT
 var AC=null,soundOn=true;
 var musicBtn=document.getElementById('musicToggle'),musicLabel=document.getElementById('musicLabel');
 var bgmOn=false,bgmGain=null,bgmTimer=null,bgmNext=0,bgmStep=0;
+var musicToastShown=false;
 function musicUI(){
  if(!soundOn){musicBtn.classList.remove('playing','need-tap');musicLabel.textContent='✕ 静音';musicBtn.style.opacity='.6';return;}
  musicBtn.style.opacity='1';
- if(bgmOn&&AC&&AC.state==='running'){musicBtn.classList.add('playing');musicBtn.classList.remove('need-tap');musicLabel.textContent='♪ 音乐 · 开';}
+ if(bgmOn&&AC&&AC.state==='running'){musicBtn.classList.add('playing');musicBtn.classList.remove('need-tap');musicLabel.textContent='♪ 音乐 · 开';if(!musicToastShown){musicToastShown=true;toast('♪ 背景音乐开啦 · 想关就点右上角');}}
  else{musicBtn.classList.remove('playing');musicBtn.classList.add('need-tap');musicLabel.textContent='♪ 点我 · 开音乐';}
 }
 var lastPlayReq=0;
@@ -547,30 +560,40 @@ function bgmTick(){
  }
 }
 function playBGM(){
- if(!soundOn)return;lastPlayReq=Date.now();
+ if(!soundOn)return;
+ if(!bgmOn)lastPlayReq=Date.now();
  var c=ac();if(!c){musicUI();return;}
  if(!bgmGain){bgmGain=c.createGain();bgmGain.gain.value=.9;bgmGain.connect(c.destination);}
  bgmGain.gain.setTargetAtTime(.9,c.currentTime,.12);
  if(!bgmTimer){bgmNext=c.currentTime+0.08;bgmTimer=setInterval(bgmTick,320);}
- bgmOn=true;musicUI();
+ /* 只有上下文真的在跑才算“音乐开着”；还被浏览器拦着时保持未开状态，等下一次点按继续解锁 */
+ bgmOn=(c.state==='running');musicUI();
 }
 function pauseBGM(){
  if(bgmTimer){clearInterval(bgmTimer);bgmTimer=null;}
  if(bgmGain&&AC)bgmGain.gain.setTargetAtTime(0.0001,AC.currentTime,.07);
  bgmOn=false;if(!singing)musicUI();
 }
-function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();AC.addEventListener('statechange',function(){musicUI();});}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC;}
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();AC.addEventListener('statechange',function(){if(AC.state==='running'&&soundOn&&!singing)playBGM();musicUI();});}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC;}
 function tone(freq,dur,type,vol,when,slideTo){if(!soundOn)return;var c=ac();if(!c)return;var t=c.currentTime+(when||0);var o=c.createOscillator(),g=c.createGain();o.type=type||'square';o.frequency.setValueAtTime(freq,t);if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||.08,t+0.012);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+dur+0.05);}
 function sndPop(){tone(523,.1,'square',.05,0,784);}
 function sndSlice(){tone(920,.12,'square',.04,0,240);tone(1560,.07,'square',.045,.01);}
 function sndBomb(){tone(150,.3,'sawtooth',.08,0,55);}
 function sndItem(){[659,784,988,1318].forEach(function(f,i){tone(f,.16,'square',.05,i*.07);});}
 function sndUnlock(){[523,659,784,1046].forEach(function(f,i){tone(f,.2,'triangle',.11,i*.09);});}
-function startBGM(){ac();playBGM();}
-document.addEventListener('pointerdown',function(){ac();if(soundOn&&!bgmOn&&!singing)playBGM();});
-document.addEventListener('touchstart',function(){if(soundOn&&!bgmOn&&!singing)playBGM();},{passive:true});
-document.addEventListener('click',function(){if(soundOn&&!bgmOn&&!singing)playBGM();});
-document.addEventListener('visibilitychange',function(){if(!document.hidden&&soundOn&&!bgmOn&&!singing)playBGM();});
+function startBGM(){ensureMusic();}
+/* 每次点按都重新确认一遍音乐状态：上下文被浏览器挂起、或被系统打断时，顺手恢复，
+   不再依赖“bgmOn 记账”——之前记账先于真正出声，手机上就会出现点了也没声音。 */
+function ensureMusic(){
+ if(!soundOn||singing)return;
+ var c=ac();if(!c)return;
+ if(c.state!=='running'&&c.resume){try{c.resume();}catch(e){}}
+ playBGM();
+}
+document.addEventListener('pointerdown',ensureMusic);
+document.addEventListener('touchstart',ensureMusic,{passive:true});
+document.addEventListener('click',ensureMusic);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)ensureMusic();});
 window.addEventListener('load',function(){playBGM();});
 playBGM();
 setTimeout(function(){if(soundOn&&!bgmOn&&!singing)playBGM();},600);
@@ -604,14 +627,14 @@ function greet(which){
  var both=greeted.pink&&greeted.purple;
  document.getElementById('greetStatus').textContent=both?'✦ 都打过招呼啦——她们俩你都认识了':(greeted.pink?'✓ 粉晨星打过招呼了 · 还差紫微星':'✓ 紫微星打过招呼了 · 还差粉晨星');
  var btn=document.getElementById('toS1');
- if(both){btn.disabled=false;btn.classList.add('pulse');btn.textContent='▶ 出发 · 去看故事的第一页';}
+ if(both){setLocked(btn,false);btn.classList.add('pulse');btn.textContent='▶ 出发 · 去看故事的第一页';}
 }
 document.getElementById('charPink').addEventListener('click',function(){greet('pink');});
 document.getElementById('charPurple').addEventListener('click',function(){greet('purple');});
 var extraTalk=[{who:'紫微星',cls:'purple',text:'铃一响，就下课；再一响，又上课。可不管哪一节课间，你都在。'},{who:'粉晨星',cls:'',text:'对，小学的铃声一响，我们就跑回座位；放学铃一响，又一起往外跑。十六年了，铃声里的那个人，一直是你。'},{who:'粉晨星',cls:'',text:'走吧。第一页在少年宫，我叉着腰等你呢。'}];
 var extraIdx=0;
 document.getElementById('titleTalk').addEventListener('click',function(){var l=extraTalk[extraIdx%extraTalk.length];extraIdx++;say(l.who,l.cls,l.text);sndPop();});
-document.getElementById('toS1').addEventListener('click',function(){sndPop();show('s1');toast('第一站 · 一年级 · 少年宫');});
+document.getElementById('toS1').addEventListener('click',function(){if(lockedTap(this,'先点一点粉晨星和紫微星，两个都打过招呼才能出发哦'))return;sndPop();show('s1');toast('第一站 · 一年级 · 少年宫');});
 
 
 /* ============ S1 — dialogue must be read through ============ */
@@ -626,11 +649,11 @@ var sceneIdx=0,sceneDone=false;
 var sceneWho=document.getElementById('sceneWho'),sceneText=document.getElementById('sceneText'),sceneArr=document.querySelector('#sceneTalk .arr');
 document.getElementById('sceneTalk').addEventListener('click',function(){
  if(sceneIdx<sceneLines.length-1){sceneIdx++;var l=sceneLines[sceneIdx];sceneWho.textContent=l.who;sceneWho.className='who '+l.cls;sceneText.textContent=l.text;sceneArr.textContent='▼ 点我，一句一句慢慢聊（'+sceneIdx+' / '+(sceneLines.length-1)+'）';sndPop();}
- if(sceneIdx>=sceneLines.length-1&&!sceneDone){sceneDone=true;var b=document.getElementById('toS2');b.disabled=false;b.classList.add('pulse');b.textContent='▶ 下一站 · 果筐搬出来了';sceneArr.textContent='✓ 聊完啦 · 可以出发了';sndUnlock();}
+ if(sceneIdx>=sceneLines.length-1&&!sceneDone){sceneDone=true;var b=document.getElementById('toS2');setLocked(b,false);b.classList.add('pulse');b.textContent='▶ 下一站 · 果筐搬出来了';sceneArr.textContent='✓ 聊完啦 · 可以出发了';sndUnlock();}
 });
 var photoView=document.getElementById('photoView'),photoToggle=document.getElementById('photoToggle');
 photoToggle.addEventListener('click',function(){var open=photoView.classList.toggle('show');photoToggle.textContent=open?'📷 收起原照片':'📷 打开那张原照片 · 看看为什么是切水果';sndPop();});
-document.getElementById('toS2').addEventListener('click',function(){sndPop();show('s2');});
+document.getElementById('toS2').addEventListener('click',function(){if(lockedTap(this,'先把这段对话聊完——点下面的对话框，一句一句慢慢聊'))return;sndPop();show('s2');});
 document.getElementById('backS1').addEventListener('click',function(){show('s0');});
 
 /* ============ S2 — fruit game: every fruit speaks its own memory ============ */
@@ -790,7 +813,7 @@ function showItem(it,idx){slots[idx].textContent=it.icon;slots[idx].classList.ad
 function loop(ts){if(!playing)return;var dt=Math.min((ts-lastTime)/1000,0.05)||0.016;lastTime=ts;var G=H*1.12;ctx.clearRect(0,0,W,H);ctx.fillStyle='rgba(255,255,255,.4)';for(var i=0;i<20;i++){ctx.fillRect((i*97)%W,(i*57)%(H*0.5),4,4);}var i2,fr,p,h;for(i2=fruits.length-1;i2>=0;i2--){fr=fruits[i2];fr.vy+=G*dt;fr.x+=fr.vx*dt;fr.y+=fr.vy*dt;if(fr.y>H+90){fruits.splice(i2,1);if(!fr.bomb)combo=0;continue;}drawFruit(fr);}for(i2=parts.length-1;i2>=0;i2--){p=parts[i2];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=H*0.55*dt;p.life-=0.9*dt;if(p.life<=0){parts.splice(i2,1);continue;}ctx.save();ctx.globalAlpha=Math.max(p.life,0);ctx.fillStyle=p.c;if(p.star){ctx.fillRect(p.x-p.r,p.y-1.5,p.r*2,3);ctx.fillRect(p.x-1.5,p.y-p.r,3,p.r*2);}else{ctx.fillRect(p.x-p.r/2,p.y-p.r/2,p.r,p.r);}ctx.restore();}for(i2=halves.length-1;i2>=0;i2--){h=halves[i2];h.x+=h.vx*dt;h.y+=h.vy*dt;h.vy+=H*1.0*dt;h.rot+=h.vr*dt;if(h.y>H+80){halves.splice(i2,1);continue;}drawHalf(h);}if(trail.length>1){ctx.save();ctx.fillStyle='rgba(190,235,255,.95)';for(var t2=0;t2<trail.length;t2++){var pt=trail[t2];var szz=3+(t2/trail.length)*8;ctx.fillRect(pt.x-szz/2,pt.y-szz/2,szz,szz);}ctx.restore();}rafId=requestAnimationFrame(loop);}
 function sliceFruit(fr){var idx=fruits.indexOf(fr);if(idx<0)return;fruits.splice(idx,1);if(fr.bomb){combo=0;sndBomb();burst(fr.x,fr.y,'#574b6e',14);fruitSay(pickBombLine());box.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:240});return;}score++;combo++;sndSlice();slicedKinds[fr.f.name]=(slicedKinds[fr.f.name]||0)+1;if(combo%5===0){sndPop();comboPop('连切 ×'+combo,fr.x,fr.y);}var rr=fr.f.r*fr.scale;halves.push({x:fr.x,y:fr.y,vx:-W*0.13,vy:-H*0.26,r:rr,c1:fr.f.c1,c2:fr.f.c2,rot:0,vr:-1.6,side:0});halves.push({x:fr.x,y:fr.y,vx:W*0.13,vy:-H*0.26,r:rr,c1:fr.f.c1,c2:fr.f.c2,rot:0,vr:1.6,side:1});burst(fr.x,fr.y,fr.f.c1,10);burst(fr.x,fr.y,'#ffd166',4);fruitSay(pickFruitLine(fr.f));updateHUD();checkItems();}
 function updateHUD(){scoreEl.textContent=Math.min(score,TARGET);progBar.style.width=Math.min(score/TARGET*100,100)+'%';}
-function checkItems(){for(var i=0;i<ITEMS.length;i++){if(score>=ITEMS[i].at&&!gotItems[i]){gotItems[i]=true;showItem(ITEMS[i],i);}}if(score>=TARGET&&finaleBtn.disabled){finaleBtn.disabled=false;finaleBtn.classList.add('pulse');fruitWho.textContent='紫微星';fruitWho.className='who purple';fruitText.textContent='口袋装满了。切到的水果先收好——等会儿做蛋糕，还要用它们装饰。走，去看看这一路。';sndUnlock();buildTray();}}
+function checkItems(){for(var i=0;i<ITEMS.length;i++){if(score>=ITEMS[i].at&&!gotItems[i]){gotItems[i]=true;showItem(ITEMS[i],i);}}if(score>=TARGET&&finaleBtn.classList.contains('locked')){setLocked(finaleBtn,false);finaleBtn.classList.add('pulse');fruitWho.textContent='紫微星';fruitWho.className='who purple';fruitText.textContent='口袋装满了。切到的水果先收好——等会儿做蛋糕，还要用它们装饰。走，去看看这一路。';sndUnlock();buildTray();}}
 var pointerDown=false,downPos=null,downTime=0;
 function toLocal(e){var r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*(cv.width/r.width),y:(e.clientY-r.top)*(cv.height/r.height)};}
 function segHits(x1,y1,x2,y2,cx,cy,rad){var dx=x2-x1,dy=y2-y1;var l2=dx*dx+dy*dy;var t=l2?((cx-x1)*dx+(cy-y1)*dy)/l2:0;t=Math.max(0,Math.min(1,t));var px=x1+t*dx,py=y1+t*dy;return(cx-px)*(cx-px)+(cy-py)*(cy-py)<=rad*rad;}
@@ -799,18 +822,18 @@ cv.addEventListener('pointerdown',function(e){if(!playing)return;pointerDown=tru
 cv.addEventListener('pointermove',function(e){if(!pointerDown||!playing)return;var p=toLocal(e);var prev=trail[trail.length-1];trail.push(p);if(trail.length>14)trail.shift();if(prev)trySlice(prev,p);});
 function endPointer(){if(pointerDown&&playing&&downPos&&(Date.now()-downTime)<260){for(var i=fruits.length-1;i>=0;i--){var fr=fruits[i];var r=(fr.bomb?fr.f.r*0.8:fr.f.r)*fr.scale;var dx=fr.x-downPos.x,dy=fr.y-downPos.y;if(dx*dx+dy*dy<=(r+18)*(r+18)){sliceFruit(fr);break;}}}pointerDown=false;downPos=null;setTimeout(function(){trail=[];},90);}
 cv.addEventListener('pointerup',endPointer);cv.addEventListener('pointercancel',endPointer);
-function startGame(){ac();startBGM();fitCanvas();score=0;combo=0;fruits=[];parts=[];halves=[];gotItems={};slicedKinds={};kindBag=[];slots.forEach(function(s){s.classList.remove('got');});finaleBtn.disabled=true;finaleBtn.classList.remove('pulse');updateHUD();playing=true;lastTime=performance.now();document.getElementById('overlay').classList.add('hidden');fruitWho.textContent='紫微星';fruitWho.className='who purple';fruitText.textContent='水果慢悠悠飞起来了——划，或者点，都行。切到哪种，就听哪句。';clearInterval(spawnT);spawnT=setInterval(spawn,1150);spawn();cancelAnimationFrame(rafId);rafId=requestAnimationFrame(loop);sndPop();}
+function startGame(){ac();startBGM();fitCanvas();score=0;combo=0;fruits=[];parts=[];halves=[];gotItems={};slicedKinds={};kindBag=[];slots.forEach(function(s){s.classList.remove('got');});setLocked(finaleBtn,true);finaleBtn.classList.remove('pulse');updateHUD();playing=true;lastTime=performance.now();document.getElementById('overlay').classList.add('hidden');fruitWho.textContent='紫微星';fruitWho.className='who purple';fruitText.textContent='水果慢悠悠飞起来了——划，或者点，都行。切到哪种，就听哪句。';clearInterval(spawnT);spawnT=setInterval(spawn,1150);spawn();cancelAnimationFrame(rafId);rafId=requestAnimationFrame(loop);sndPop();}
 document.getElementById('playBtn').addEventListener('click',startGame);
 document.getElementById('restartBtn').addEventListener('click',startGame);
-document.getElementById('toS3').addEventListener('click',function(){sndPop();show('s3');toast('第三站 · 口袋里的东西，在这里对上号');});
+document.getElementById('toS3').addEventListener('click',function(){if(lockedTap(this,'先切满 24 颗水果，把回忆口袋装满；赶时间也可以点下面的「先去下一站」'))return;sndPop();show('s3');toast('第三站 · 口袋里的东西，在这里对上号');});
 document.getElementById('skipGame').addEventListener('click',function(){buildTray();show('s3');});
 
 /* ============ S3 — map: visit every stop ============ */
 var stops=document.querySelectorAll('.stop');var visitedCount=1;
-function refreshMap(){document.getElementById('mapCount').textContent='已看 '+visitedCount+' / '+stops.length;var b=document.getElementById('toS35');if(visitedCount>=stops.length){b.disabled=false;b.classList.add('pulse');b.textContent='▶ 下一站 · 生日蛋糕要来了';}else{b.textContent='先把每一站看完（'+visitedCount+' / '+stops.length+'）';}}
+function refreshMap(){document.getElementById('mapCount').textContent='已看 '+visitedCount+' / '+stops.length;var b=document.getElementById('toS35');if(visitedCount>=stops.length){setLocked(b,false);b.classList.add('pulse');b.textContent='▶ 下一站 · 生日蛋糕要来了';}else{b.textContent='先把每一站看完（'+visitedCount+' / '+stops.length+'）';}}
 stops.forEach(function(st){st.addEventListener('click',function(){var was=st.classList.contains('open');stops.forEach(function(x){x.classList.remove('open');});if(!was){st.classList.add('open');if(!st.classList.contains('visited')){st.classList.add('visited');visitedCount++;refreshMap();}}sndPop();});});
 refreshMap();
-document.getElementById('toS35').addEventListener('click',function(){sndPop();show('s4');toast('第四站 · 蛋糕来了——先用切到的水果亲手装饰它');});
+document.getElementById('toS35').addEventListener('click',function(){if(lockedTap(this,'先把地图上每一站都点开看完，蛋糕就端上来啦'))return;sndPop();show('s4');toast('第四站 · 蛋糕来了——先用切到的水果亲手装饰它');});
 document.getElementById('skipMap').addEventListener('click',function(){show('s4');});
 
 document.getElementById('backS4').addEventListener('click',function(){sndPop();show('s3');});
@@ -872,7 +895,7 @@ buildTray();
 document.getElementById('undoFruit').addEventListener('click',function(){var last=toppingsOn.lastElementChild;if(last){last.remove();sndPop();refreshCakeHint();}else toast('蛋糕上还没有水果');});
 document.getElementById('clearFruit').addEventListener('click',function(){toppingsOn.innerHTML='';sndPop();refreshCakeHint();});
 finishDecorBtn.addEventListener('click',function(){
-  if(placedCount()<3)return;
+  if(placedCount()<3){this.classList.remove('shake');void this.offsetWidth;this.classList.add('shake');toast('先放满 3 个水果，再点「装饰完成」');return;}
   decorDone=true;selectedFruit=null;cakeBtn.classList.remove('drop-hint');
   tray.querySelectorAll('button').forEach(function(x){x.classList.remove('sel');});
   tray.style.display='none';document.getElementById('trayLabel').style.display='none';document.getElementById('placedCount').style.display='none';decorControls.classList.remove('show');decorControls.style.display='none';
@@ -896,7 +919,7 @@ function setStep(n){
 }
 function refreshCakeHint(){
  var pc=placedCount();
- finishDecorBtn.disabled=pc<3;
+ setLocked(finishDecorBtn,pc<3);
  finishDecorBtn.textContent=pc<3?('还差 '+(3-pc)+' 个水果'):'✓ 装饰完成 · 去点蜡烛';
  var pcEl=document.getElementById('placedCount');
  if(pcEl&&!decorDone){var dots='';for(var d=0;d<3;d++)dots+=(d<Math.min(pc,3)?'●':'○')+(d<2?' ':'');pcEl.textContent='已放上蛋糕：'+dots+'（放满 3 个）';}
