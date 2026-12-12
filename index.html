@@ -161,6 +161,13 @@ canvas{display:block;width:100%;height:100%}
 .banner small{display:block;font-weight:500;color:#7a6a96;font-size:11.5px;margin-top:1px;white-space:normal}
 .combo-pop{position:absolute;font-weight:900;color:var(--gold);font-size:21px;pointer-events:none;text-shadow:2px 2px 0 rgba(0,0,0,.55);animation:popfade .9s steps(9) forwards;z-index:5}
 @keyframes popfade{0%{opacity:0;transform:translateY(6px) scale(.7)}25%{opacity:1;transform:scale(1.15)}100%{opacity:0;transform:translateY(-32px)}}
+/* —— 切开一个水果，水果上方就冒出它自己的信息条：名字 + 这颗水果藏着的那段回忆 —— */
+.fruit-tag{position:absolute;transform:translate(-50%,-100%);background:#fffdf7;color:var(--ink);border:3px solid var(--edge);box-shadow:4px 4px 0 rgba(0,0,0,.4);padding:6px 10px 5px;font-size:12.5px;font-weight:900;line-height:1.35;text-align:center;pointer-events:none;z-index:7;white-space:nowrap;max-width:92%;animation:fruitTagIn 2.4s steps(24) forwards}
+.fruit-tag small{display:block;font-size:11px;font-weight:700;color:#7a6a96;margin-top:1px;white-space:nowrap}
+.fruit-tag::after{content:"";position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);width:3px;height:6px;background:var(--edge)}
+.fruit-tag.bomb-tag{background:#2a2438;color:#fff;border-color:var(--edge)}
+.fruit-tag.bomb-tag small{color:#b7a8dd}
+@keyframes fruitTagIn{0%{opacity:0;transform:translate(-50%,-72%) scale(.82)}14%{opacity:1;transform:translate(-50%,-108%) scale(1.04)}22%{transform:translate(-50%,-100%) scale(1)}78%{opacity:1;transform:translate(-50%,-118%)}100%{opacity:0;transform:translate(-50%,-132%)}}
 /* map — 六站固定网格 + 固定详情区，高度不变、不滚动 */
 .map-fixed{flex:1;min-height:0;display:flex;flex-direction:column}
 .road{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 0}
@@ -397,7 +404,7 @@ canvas{display:block;width:100%;height:100%}
 <!-- S2 · 切水果 -->
 <section class="screen" id="s2"><div class="screen-inner">
   <div class="tag">第二站 · 少年宫大屏 · 切水果</div>
-  <div class="head"><h2>握好手柄，切水果</h2><p>👆 手指划过水果就能切开 · 躲开煤球 · 切满 24 颗</p></div>
+  <div class="head"><h2>握好手柄，切水果</h2><p>👆 划开水果，上方会冒出它的信息条 · 切满 24 颗</p></div>
   <div class="hud">
     <div class="stat"><small>已切开</small><b><span id="score">0</span> / 24</b></div>
     <div class="stat"><small>回忆口袋</small><div class="pocket" id="pocket"><span class="slot" data-slot="0">🍬</span><span class="slot" data-slot="1">❄️</span><span class="slot" data-slot="2">🪄</span><span class="slot" data-slot="3">📖</span><span class="slot" data-slot="4">🎧</span><span class="slot" data-slot="5">🍕</span></div></div>
@@ -857,9 +864,30 @@ function comboPop(txt,x,y){var r=box.getBoundingClientRect();var d=document.crea
 var bannerT=null;
 function showItem(it,idx){slots[idx].textContent=it.icon;slots[idx].classList.add('got');itemBanner.innerHTML=it.icon+' 口袋 +1 · '+it.name+'<small>'+it.sub+'</small>';itemBanner.classList.add('show');sndItem();clearTimeout(bannerT);bannerT=setTimeout(function(){itemBanner.classList.remove('show');},3000);}
 function loop(ts){if(!playing)return;var dt=Math.min((ts-lastTime)/1000,0.05)||0.016;lastTime=ts;var G=H*1.12;ctx.clearRect(0,0,W,H);ctx.fillStyle='rgba(255,255,255,.4)';for(var i=0;i<20;i++){ctx.fillRect((i*97)%W,(i*57)%(H*0.5),4,4);}var i2,fr,p,h;for(i2=fruits.length-1;i2>=0;i2--){fr=fruits[i2];fr.vy+=G*dt;fr.x+=fr.vx*dt;fr.y+=fr.vy*dt;if(fr.y>H+90){fruits.splice(i2,1);if(!fr.bomb)combo=0;continue;}drawFruit(fr);}for(i2=parts.length-1;i2>=0;i2--){p=parts[i2];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=H*0.55*dt;p.life-=0.9*dt;if(p.life<=0){parts.splice(i2,1);continue;}ctx.save();ctx.globalAlpha=Math.max(p.life,0);ctx.fillStyle=p.c;if(p.star){ctx.fillRect(p.x-p.r,p.y-1.5,p.r*2,3);ctx.fillRect(p.x-1.5,p.y-p.r,3,p.r*2);}else{ctx.fillRect(p.x-p.r/2,p.y-p.r/2,p.r,p.r);}ctx.restore();}for(i2=halves.length-1;i2>=0;i2--){h=halves[i2];h.x+=h.vx*dt;h.y+=h.vy*dt;h.vy+=H*1.0*dt;h.rot+=h.vr*dt;if(h.y>H+80){halves.splice(i2,1);continue;}drawHalf(h);}if(trail.length>1){ctx.save();ctx.fillStyle='rgba(190,235,255,.95)';for(var t2=0;t2<trail.length;t2++){var pt=trail[t2];var szz=3+(t2/trail.length)*8;ctx.fillRect(pt.x-szz/2,pt.y-szz/2,szz,szz);}ctx.restore();}rafId=requestAnimationFrame(loop);}
-function sliceFruit(fr){var idx=fruits.indexOf(fr);if(idx<0)return;fruits.splice(idx,1);if(fr.bomb){combo=0;sndBomb();burst(fr.x,fr.y,'#574b6e',14);fruitSay(pickBombLine());box.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:240});return;}score++;combo++;sndSlice();var gh=document.getElementById('guideHint');if(gh)gh.classList.add('hide');slicedKinds[fr.f.name]=(slicedKinds[fr.f.name]||0)+1;if(combo%5===0){sndPop();comboPop('连切 ×'+combo,fr.x,fr.y);}var rr=fr.f.r*fr.scale;halves.push({x:fr.x,y:fr.y,vx:-W*0.13,vy:-H*0.26,r:rr,c1:fr.f.c1,c2:fr.f.c2,rot:0,vr:-1.6,side:0});halves.push({x:fr.x,y:fr.y,vx:W*0.13,vy:-H*0.26,r:rr,c1:fr.f.c1,c2:fr.f.c2,rot:0,vr:1.6,side:1});burst(fr.x,fr.y,fr.f.c1,10);burst(fr.x,fr.y,'#ffd166',4);fruitSay(pickFruitLine(fr.f));updateHUD();checkItems();saveProgress();}
+/* —— 每种水果自己的信息条：切开的瞬间贴在水果上方，名字 + 它藏着的那段回忆；
+   底下的对话框只留一句简单介绍，不再堆长句子 —— */
+var FRUIT_INFO={
+ '西瓜':{icon:'🍉',tag:'少年宫 · 第一张同框',intro:'一年级那天，你切，我在后面看。'},
+ '草莓':{icon:'🍓',tag:'小学 · 分着吃的零食',intro:'一颗糖两个人分，甜得很。'},
+ '橙子':{icon:'🍊',tag:'前后桌 · 递过来的',intro:'一回头，你就在。'},
+ '葡萄':{icon:'🍇',tag:"童年 · 一起唱 Let's go",intro:'跑调了，也一起唱完。'},
+ '蜜桃':{icon:'🍑',tag:'英语 · 慢慢来',intro:'不急，我陪你慢慢学。'},
+ '青苹果':{icon:'🍏',tag:'高中 · 隔条街的图书馆',intro:'抬头看一眼，就安心。'},
+ '柠檬':{icon:'🍋',tag:'大学 · 聊到睡着',intro:'对话框里，我们一直很近。'}
+};
+function showFruitTag(fr){
+ var r=box.getBoundingClientRect();if(r.width<10)return;
+ var d=document.createElement('div');
+ if(fr.bomb){d.className='fruit-tag bomb-tag';d.innerHTML='💣 煤球<small>躲开它 · 切甜的就好</small>';}
+ else{var info=FRUIT_INFO[fr.f.name]||{icon:'✦',tag:''};d.className='fruit-tag';d.innerHTML=info.icon+' '+fr.f.name+'<small>'+info.tag+'</small>';}
+ var lx=(fr.x/cv.width*r.width),ly=(fr.y/cv.height*r.height);
+ lx=Math.max(74,Math.min(r.width-74,lx));ly=Math.max(52,ly);
+ d.style.left=lx+'px';d.style.top=(ly-((fr.f?fr.f.r:36)*(fr.scale||1)*(r.height/H||1))-8)+'px';
+ box.appendChild(d);setTimeout(function(){d.remove();},2450);
+}
+function sliceFruit(fr){var idx=fruits.indexOf(fr);if(idx<0)return;fruits.splice(idx,1);if(fr.bomb){combo=0;sndBomb();burst(fr.x,fr.y,'#574b6e',14);showFruitTag(fr);fruitSay({who:'粉晨星',cls:'',text:'碰到煤球啦——没事，躲开它，接着切甜的。'});box.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:240});return;}score++;combo++;sndSlice();var gh=document.getElementById('guideHint');if(gh)gh.classList.add('hide');slicedKinds[fr.f.name]=(slicedKinds[fr.f.name]||0)+1;if(combo%5===0){sndPop();comboPop('连切 ×'+combo,fr.x,fr.y);}var rr=fr.f.r*fr.scale;halves.push({x:fr.x,y:fr.y,vx:-W*0.13,vy:-H*0.26,r:rr,c1:fr.f.c1,c2:fr.f.c2,rot:0,vr:-1.6,side:0});halves.push({x:fr.x,y:fr.y,vx:W*0.13,vy:-H*0.26,r:rr,c1:fr.f.c1,c2:fr.f.c2,rot:0,vr:1.6,side:1});burst(fr.x,fr.y,fr.f.c1,10);burst(fr.x,fr.y,'#ffd166',4);showFruitTag(fr);var fullLine=pickFruitLine(fr.f);var info2=FRUIT_INFO[fr.f.name];fruitSay({who:fullLine?fullLine.who:'紫微星',cls:fullLine?fullLine.cls:'purple',text:(info2?info2.intro:'切开啦，甜的留下。')});updateHUD();checkItems();saveProgress();}
 function updateHUD(){scoreEl.textContent=Math.min(score,TARGET);progBar.style.width=Math.min(score/TARGET*100,100)+'%';if(finaleBtn.classList.contains('locked')){finaleBtn.textContent=score>0?('还差 '+(TARGET-score)+' 颗 · 继续切 ▶'):'先切满 24 颗 ▶';}}
-function checkItems(){for(var i=0;i<ITEMS.length;i++){if(score>=ITEMS[i].at&&!gotItems[i]){gotItems[i]=true;showItem(ITEMS[i],i);}}if(score>=TARGET&&finaleBtn.classList.contains('locked')){setLocked(finaleBtn,false);finaleBtn.classList.add('pulse');fruitWho.textContent='紫微星';fruitWho.className='who purple';fruitText.textContent='口袋装满了。走，去看看这一路——最后的蛋糕上，有五根蜡烛，等你一根一根亲手点亮。';sndUnlock();}}
+function checkItems(){for(var i=0;i<ITEMS.length;i++){if(score>=ITEMS[i].at&&!gotItems[i]){gotItems[i]=true;showItem(ITEMS[i],i);}}if(score>=TARGET&&finaleBtn.classList.contains('locked')){setLocked(finaleBtn,false);finaleBtn.classList.add('pulse');fruitWho.textContent='紫微星';fruitWho.className='who purple';fruitText.textContent='口袋装满啦——去看看这一路，蛋糕在等你。';sndUnlock();}}
 /* —— 切水果进度存档：切了多少颗、口袋里收了什么，都记在这台设备上。
    下次打开这一站，直接恢复上次的进度接着切，不从 0 开始、不用重新玩；
    存档读不到（比如换了浏览器）时就按新的一局开始，游戏照样能玩，不会卡住。 —— */
@@ -875,7 +903,7 @@ function loadProgress(){
  updateHUD();checkItems();
  if(score>0){
   var gh=document.getElementById('guideHint');if(gh)gh.classList.add('hide');
-  if(score<TARGET){fruitWho.textContent='紫微星';fruitWho.className='who purple';fruitText.textContent='接着切——上次切到 '+score+' 颗了，还差 '+(TARGET-score)+' 颗。水果飞上来，划一下就继续。';}
+  if(score<TARGET){fruitWho.textContent='紫微星';fruitWho.className='who purple';fruitText.textContent='接着切——还差 '+(TARGET-score)+' 颗，划一下就继续。';}
  }
 }
 loadProgress();
