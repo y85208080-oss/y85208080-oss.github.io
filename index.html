@@ -160,7 +160,7 @@ canvas{display:block;width:100%;height:100%}
 /* 切水果三层信息分工：① 顶部信息栏占自己的一行（在画面上方，不覆盖任何东西），
    显示切到的水果是什么元素、藏着哪段回忆，同一种切到 2 次就拼出完整故事；
    ② 画面中间不弹任何浮层，绝不挡水果；③ 切到的台词写在画面下方的对话框里 */
-.fruit-info{flex:none;height:102px;overflow:hidden;margin:0 0 8px;background:var(--panel);border:3px solid var(--edge);box-shadow:4px 4px 0 rgba(0,0,0,.3);padding:8px 11px 9px}
+.fruit-info{flex:none;height:86px;overflow:hidden;margin:0 0 8px;background:var(--panel);border:3px solid var(--edge);box-shadow:4px 4px 0 rgba(0,0,0,.3);padding:8px 11px 9px}
 .fruit-info .fi-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .fruit-info .fi-name{font-size:13.5px;font-weight:900;color:#ffd9e6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fruit-info .fi-count{font-size:11px;font-weight:900;color:var(--gold);flex:none;letter-spacing:.04em}
@@ -169,7 +169,7 @@ canvas{display:block;width:100%;height:100%}
 .fruit-info.complete .fi-name{color:#ffd166}
 .fruit-info.bomb{background:#171221;border-color:#574b6e}
 .fruit-info.bomb .fi-name{color:#b7a8dd}
-.fruit-info.pop{animation:pop .45s steps(5)}
+/* 信息条更新时不做任何弹跳：内容原地静止替换，动效只留给水果本身 */
 /* map — 六站固定网格 + 固定详情区，高度不变、不滚动 */
 .map-fixed{flex:1;min-height:0;display:flex;flex-direction:column}
 .road{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 0}
@@ -354,7 +354,7 @@ canvas{display:block;width:100%;height:100%}
 #s4 .cake-steps span{padding:4px 2px}
 #s4 .lyrics div{font-size:12.5px;padding:0}
 #s4 .head{margin-bottom:4px}
-@media (max-height:760px){.duo{max-width:324px}h1.title{font-size:26px;margin:6px 0 2px}.rpg{min-height:76px}.rpg p{min-height:44px;font-size:14px}.canvas-box{min-height:150px}.story-line p{min-height:32px}#s2 .head{margin-bottom:4px}.fruit-info{height:90px;padding:6px 10px 7px}.fruit-info .fi-body{font-size:11.5px;line-height:1.55}}
+@media (max-height:760px){.duo{max-width:324px}h1.title{font-size:26px;margin:6px 0 2px}.rpg{min-height:76px}.rpg p{min-height:44px;font-size:14px}.canvas-box{min-height:150px}.story-line p{min-height:32px}#s2 .head{margin-bottom:4px}.fruit-info{height:78px;padding:6px 10px 7px}.fruit-info .fi-body{font-size:11.5px;line-height:1.55}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -418,7 +418,7 @@ canvas{display:block;width:100%;height:100%}
   <div class="progress"><i id="progBar"></i></div>
   <div class="fruit-info" id="fruitInfo" aria-live="polite">
     <div class="fi-head"><span class="fi-name" id="fiName">🧩 元素图鉴</span><span class="fi-count" id="fiCount">线索 0 / 2</span></div>
-    <p class="fi-body" id="fiBody">每切开一种水果，这里会亮出它藏着的回忆；同一种切到 2 次，就能拼出它完整的故事。</p>
+    <p class="fi-body" id="fiBody">切开水果集线索；同一种切 2 次，拼出它的故事。</p>
   </div>
   <div class="canvas-box" id="canvasBox">
     <canvas id="cv" aria-label="少年宫电子大屏幕上的切水果游戏区域"></canvas>
@@ -795,13 +795,13 @@ var FRUITS=[
 /* —— 顶部信息栏的元素图鉴：每种水果是一条「线索」，info 是切到时亮出的回忆，
    同一种切到 2 次，信息栏变金色，拼出这条线索完整的故事（找元素拼故事） —— */
 var FRUIT_INFO={
- '西瓜':{em:'🍉',title:'少年宫 · 第一张同框',info:'一年级少年宫，她握着手柄切水果，我在后面叉腰看着——除合照外，这是我们最早的一张同框。',story:'那天屏幕亮着，她切得认真，我看得认真。后来照片找来找去，别的都不见了，只有这一幕还在，提醒我们：故事就是从这里开始的。'},
- '草莓':{em:'🍓',title:'小学 · 桌洞里的零食',info:'偷偷买的零食藏在桌洞里，一颗糖也要一人一半，分得可公平了——甜的不是糖，是课间。',story:'去洗手间要手拉手，合影要小心翼翼，草莓尖尖最甜的那口她总让给我。小学的快乐很简单：一颗糖、一阵风，和一个总在身边的你。'},
- '橙子':{em:'🍊',title:'前后桌 · 一回头就在',info:'一瓣橙子从前面递过来，是前后桌的暗号，比纸条还快——小学是这样，初中也是这样。',story:'零食、纸条、做到一半的题，都从前面递过来。后来换过多少次座位，我回头找的第一个总是你——一回头就知道你在，这件事六年没变。'},
- '葡萄':{em:'🍇',title:'小学 · 一起唱的那首歌',info:'一串葡萄连在一起，像那首跑调也要一起唱完的 Let\'s go，像艾莎和安娜，像跳得乱七八糟的舞步。',story:'迷《冰雪奇缘》，学小魔仙变身，唱歌一起跑调，跳舞一起乱套——没有道具，全靠想象，可我们从来都是认真的。开心这件事，我们没输过。'},
- '蜜桃':{em:'🍑',title:'英语 · 不急，慢慢来',info:'她英语好，陪我慢慢学，从不催、从不笑，只说一句：不急，慢慢来。蜜桃要熟了才甜，学东西也一样。',story:'单词背不下来就一个一个来，错题改到对为止。那句「慢慢来」后来不只用在英语上——我撑不住的时候，想起的都是它，和说它的你。'},
- '青苹果':{em:'🍏',title:'高中 · 隔一条街',info:'高中只隔一条街，却很少见面。一放假就约去图书馆，各做各的题，抬头看一眼，就安心了。',story:'她学校更严、压力更大，我帮不上别的，就陪她坐一下午。青苹果放一放会变甜——隔着一条街的那几年，现在回头看，也是甜的。'},
- '柠檬':{em:'🍋',title:'大学 · 两座城的晚安',info:'大学在两座城市，每天聊很多。我聊着聊着睡着了，她留一句晚安，我第二天醒来才看到。',story:'地图上很远，对话框里很近。寒假回家吃自助披萨，一聊快四个小时，披萨凉了话还没说完——和对的人在一起，时间过得特别快。'}
+ '西瓜':{em:'🍉',title:'少年宫 · 第一张同框',info:'她握手柄切水果，我在后面叉腰看。',story:'照片只剩这一张——故事从这里开始。'},
+ '草莓':{em:'🍓',title:'小学 · 桌洞里的零食',info:'偷偷买的零食，一颗糖一人一半。',story:'课间手拉手，合影小心翼翼——甜的就是这些小事。'},
+ '橙子':{em:'🍊',title:'前后桌 · 一回头就在',info:'一瓣橙子从前面递过来，是我们的暗号。',story:'小学、初中都是前后桌：一回头，你就在。'},
+ '葡萄':{em:'🍇',title:'小学 · 一起唱的那首歌',info:'像那首 Let\'s go，跑调也要一起唱完。',story:'艾莎和安娜、小魔仙、乱跳的舞步——开心没输过。'},
+ '蜜桃':{em:'🍑',title:'英语 · 不急，慢慢来',info:'她陪我学英语，只说一句：不急，慢慢来。',story:'那句「慢慢来」，陪我走过好多难日子。'},
+ '青苹果':{em:'🍏',title:'高中 · 隔一条街',info:'隔一条街，一放假就约去图书馆。',story:'各做各的题，抬头看一眼，就安心了。'},
+ '柠檬':{em:'🍋',title:'大学 · 两座城的晚安',info:'两座城，每天聊到我睡着。',story:'她留一句晚安，我醒来才看到。'}
 };
 var BOMB_LINES=[
  {who:'粉晨星',cls:'',text:'哎呀，煤球！……没事，不扣分。躲着点就行，我们继续。'},
@@ -865,7 +865,7 @@ function fruitSay(L){fruitWho.textContent=L.who;fruitWho.className='who '+L.cls;
 /* 顶部信息栏：切到水果就更新这里——只占画面上方自己的一行，不覆盖水果、不压字；
    画面中间永远不弹东西；台词归下面的对话框，三处各管一件事 */
 var fiEl=document.getElementById('fruitInfo'),fiName=document.getElementById('fiName'),fiCount=document.getElementById('fiCount'),fiBody=document.getElementById('fiBody');
-function fruitInfoPop(){fiEl.classList.remove('pop');void fiEl.offsetWidth;fiEl.classList.add('pop');}
+function fruitInfoPop(){/* 不再弹跳：信息条只原地换字，动效留给水果 */}
 function fruitInfoShow(fr){
  var info=FRUIT_INFO[fr.f.name];if(!info)return;
  var n=slicedKinds[fr.f.name]||0;
@@ -877,7 +877,7 @@ function fruitInfoShow(fr){
 function fruitInfoBomb(){
  fiEl.classList.remove('complete');fiEl.classList.add('bomb');
  fiName.textContent='💣 煤球 · 这个不能切';fiCount.textContent='';
- fiBody.textContent='煤球不是水果，碰到也没关系，不扣分——拍拍手，躲开它，继续切甜的。';
+ fiBody.textContent='不扣分，躲开它，继续切甜的。';
  fruitInfoPop();
 }
 var kindBag=[];
@@ -906,7 +906,7 @@ function loadProgress(){
  if(d.kinds&&typeof d.kinds==='object')slicedKinds=d.kinds;
  for(var i=0;i<ITEMS.length;i++){if(gotItems[i]){slots[i].textContent=ITEMS[i].icon;slots[i].classList.add('got');}}
  var kindsGot=Object.keys(slicedKinds).filter(function(k){return slicedKinds[k]>0;});
- if(kindsGot.length){fiEl.classList.remove('bomb','complete');fiName.textContent='🧩 元素图鉴';fiCount.textContent='已集 '+kindsGot.length+' / 7 种';fiBody.textContent='已经集到的线索：'+kindsGot.join('、')+'——接着切，同一种切到 2 次，就能拼出它完整的故事。';}
+ if(kindsGot.length){fiEl.classList.remove('bomb','complete');fiName.textContent='🧩 元素图鉴';fiCount.textContent='已集 '+kindsGot.length+' / 7 种';fiBody.textContent='已集到：'+kindsGot.join('、')+'。接着切，集满 2 次拼出故事。';}
  updateHUD();checkItems();
  if(score>0){
   var gh=document.getElementById('guideHint');if(gh)gh.classList.add('hide');
