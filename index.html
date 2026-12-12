@@ -274,13 +274,17 @@ canvas{display:block;width:100%;height:100%}
 .candles i.lit{opacity:1;box-shadow:0 0 16px 3px rgba(255,170,40,.35)}
 .candles i:active{transform:scale(.92)}
 #s4 .cake-stage{transition:background .8s}
+#s4 .cake-duo,#s4 .cake-steps,#s4 .candle-tip,#s4 .blessing-card{transition:opacity .9s ease}
+/* 关灯许愿：蛋糕和蜡烛一起往前送到眼前，其他内容都退到暗处，只留蛋糕 */
+.cake-focus{display:flex;flex-direction:column;align-items:center;transition:transform 1.1s cubic-bezier(.22,.9,.3,1),filter 1.1s ease;transform-origin:50% 62%;will-change:transform}
 #s4.lights-off .cake-stage{background:radial-gradient(ellipse 90% 46% at 50% 38%,rgba(255,170,50,.14),transparent 62%)}
-#s4.lights-off .cake-duo,#s4.lights-off .cake-steps,#s4.lights-off .candle-tip{opacity:.32;filter:brightness(.65)}
+#s4.lights-off .cake-focus{transform:scale(1.17) translateY(8px);filter:drop-shadow(0 0 30px rgba(255,170,50,.38))}
+#s4.lights-off .cake-duo,#s4.lights-off .cake-steps,#s4.lights-off .candle-tip,#s4.lights-off .blessing-card{opacity:.06;filter:brightness(.5)}
 #s4.lights-off .hint{border-color:var(--gold);background:rgba(245,185,66,.10)}
 #s4.lights-off .lyrics div{color:#6d5b9e}
 #s4.lights-off .lyrics div.on{color:#ffd166;text-shadow:0 0 12px rgba(255,190,60,.55)}
 .dim-veil{position:absolute;inset:0;background:#060312;opacity:0;pointer-events:none;transition:opacity 1s;z-index:1}
-#s4.lights-off .dim-veil{opacity:.52}
+#s4.lights-off .dim-veil{opacity:.68}
 .cake-stage>*{position:relative;z-index:2}
 .cake-stage>.dim-veil{z-index:1}
 .wish-realized{margin-top:8px;background:linear-gradient(160deg,#3a2a63,#241447);border:3px solid var(--gold);padding:12px 14px;text-align:center;display:none;width:100%}
@@ -446,6 +450,7 @@ canvas{display:block;width:100%;height:100%}
     <div class="hint" id="cakeHint"><span class="step-n">第一步</span>点一根蜡烛，点亮一根 · 每点亮一根，都有一句祝福</div>
     <div class="blessing-card" id="blessingCard" aria-live="polite"><div class="blessing-label" id="blessingLabel">第 1 根蜡烛的祝福</div><p id="blessingText">点亮第一根蜡烛，祝福就会出现在这里。</p><div class="blessing-count" id="blessingCount">已点亮 0 / 5 · 还差 5 根</div></div>
     <div class="candle-tip" id="candleTip">👆 直接点蛋糕上的蜡烛 · 一根一根来，不着急</div>
+    <div class="cake-focus" id="cakeFocus">
     <div class="candles" id="candles" role="group" aria-label="五根生日蜡烛，点一根亮一根"><i tabindex="0" role="button" aria-label="点亮第 1 根蜡烛"></i><i tabindex="0" role="button" aria-label="点亮第 2 根蜡烛"></i><i tabindex="0" role="button" aria-label="点亮第 3 根蜡烛"></i><i tabindex="0" role="button" aria-label="点亮第 4 根蜡烛"></i><i tabindex="0" role="button" aria-label="点亮第 5 根蜡烛"></i></div>
     <button class="cake-btn" id="cakeBtn" aria-label="生日蛋糕">
       <svg viewBox="0 0 224 132" role="img" aria-label="像素风生日蛋糕">
@@ -458,6 +463,7 @@ canvas{display:block;width:100%;height:100%}
       </svg>
       <span class="toppings-on" id="toppingsOn"></span>
     </button>
+    </div>
     <div class="lyrics" id="lyrics"><div>祝你生日快乐</div><div>祝你生日快乐</div><div>祝你生日快乐</div><div>祝你生日快乐</div></div>
     <div class="wish-choices" id="wishChoices">
       <button data-wish="新的一岁，想去的地方都去成，想见的人都在身边。">🌏 去更多地方</button>
@@ -468,8 +474,7 @@ canvas{display:block;width:100%;height:100%}
       <input id="wishInput" type="text" maxlength="40" placeholder="或者，写下你自己的愿望……" aria-label="写下你自己的愿望">
       <button id="wishCustomBtn" type="button">就许这个愿</button>
     </div>
-    <button class="btn gold" id="blowBtn" type="button">按住不松手 · 把蜡烛吹灭</button>
-    <div class="hold-wrap" id="holdWrap"><i id="holdBar"></i></div>
+    <button class="btn gold" id="blowBtn" type="button">许完了 ✦ 吹灭蜡烛</button>
     <div class="wish-line" id="wishLine"></div>
     <div class="wish-realized" id="wishRealized"><b>✦ 愿望正在实现路上</b><span id="wishRealizedText">你许的愿，星星已经收到了。新的一岁，它会一点一点，变成真的。</span></div>
     <button class="ghost" id="songBtn" style="margin-top:10px">再唱一遍《生日快乐》</button>
@@ -871,7 +876,8 @@ document.getElementById('backS4').addEventListener('click',function(){sndPop();s
 /* ============ S4 — cake: light one by one, each with a blessing → lights off + song → wish → blow ============
    装饰环节已去掉：蛋糕干干净净端上来，心意全放在蜡烛上。
    五根蜡烛必须一根一根亲手点，每点亮一根，亮出一句只属于她的祝福；
-   五根全亮后自动关灯、唱生日歌，许完愿再按住吹灭，灯重新亮起，愿望被收好。 */
+   五根全亮后自动关灯：其他内容退到暗处，蛋糕带着烛光往前送到眼前，
+   唱着生日歌留足许愿的时间；她点一下「许完了」，蜡烛吹灭，灯重新亮起，愿望被收好。 */
 var BLESSINGS=[
  {label:'第 1 根蜡烛 · 平安',text:'愿新的一岁，你平平安安，吃的每一顿饭都热乎，睡的每一个觉都踏实。'},
  {label:'第 2 根蜡烛 · 远方',text:'愿你想去的地方都去成，想看的风景都看到——回来再慢慢讲给我听，我的世界靠你讲大。'},
@@ -882,8 +888,8 @@ var BLESSINGS=[
 var candleEls=document.querySelectorAll('#candles i');
 var cakeHint=document.getElementById('cakeHint'),wishLine=document.getElementById('wishLine');
 var blessingCard=document.getElementById('blessingCard'),blessingLabel=document.getElementById('blessingLabel'),blessingText=document.getElementById('blessingText'),blessingCount=document.getElementById('blessingCount');
-var holdWrap=document.getElementById('holdWrap'),holdBar=document.getElementById('holdBar');
 var relightBtn=document.getElementById('relightBtn'),cakeBtn=document.getElementById('cakeBtn'),stageEl=document.getElementById('stage');
+var cakeFocus=document.getElementById('cakeFocus');
 var s4El=document.getElementById('s4');
 var wishRealized=document.getElementById('wishRealized'),wishRealizedText=document.getElementById('wishRealizedText');
 var litCount=0,allLit=false,blown=false,songDone=false,wishPicked=null,lightsOff=false;
@@ -903,9 +909,9 @@ function refreshCakeHint(){
  if(blown){setStep(3);cakeHint.innerHTML='<span class="step-n">完成</span>灯亮回来啦 · 愿望已经收好，信在最后一站等你';return;}
  if(allLit){
    setStep(wishPicked?3:2);
-   if(!songDone){cakeHint.innerHTML='<span class="step-n">第二步</span>灯关啦——只剩烛光。闭上眼睛，听完这首生日歌';}
-   else if(!wishPicked){cakeHint.innerHTML='<span class="step-n">第二步</span>歌唱完啦——在下面选一个愿望，或者写下你自己的';}
-   else{cakeHint.innerHTML='<span class="step-n">第三步</span>愿许好啦——按住下方金色按钮别松手，把五根蜡烛一起吹灭';}
+   if(!songDone){cakeHint.innerHTML='<span class="step-n">第二步</span>灯关啦——只剩蛋糕和烛光。闭上眼睛，慢慢许愿，不着急';}
+   else if(!wishPicked){cakeHint.innerHTML='<span class="step-n">第二步</span>歌唱完啦——慢慢想，在下面选一个愿望，或者写下你自己的';}
+   else{cakeHint.innerHTML='<span class="step-n">第三步</span>愿许好啦——点一下「许完了」，五根蜡烛就会吹灭';}
    return;
  }
  setStep(1);
@@ -947,7 +953,8 @@ function lightCandle(i){
    allLit=true;refreshCakeHint();
    setTimeout(function(){
      lightsOff=true;s4El.classList.add('lights-off');
-     toast('五根全亮啦——灯关啦，只剩烛光 ✦');
+     toast('五根全亮啦——灯关啦，只剩蛋糕和烛光 ✦');
+     if(cakeFocus)setTimeout(function(){cakeFocus.scrollIntoView({behavior:'smooth',block:'center'});},120);
      setTimeout(function(){playSong();},650);
    },900);
  }
@@ -956,20 +963,21 @@ candleEls.forEach(function(c,i){
  c.addEventListener('click',function(){lightCandle(i);});
  c.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();lightCandle(i);}});
 });
-/* 蛋糕本体只做展示，不承担点击：点蜡烛点蜡烛、吹蜡烛按住金色按钮，入口分开，不会误触 */
+/* 蛋糕本体只做展示，不承担点击：点蜡烛点蜡烛、吹蜡烛点「许完了」，入口分开，不会误触 */
 cakeBtn.style.pointerEvents='none';
-function setWish(txt){wishPicked=txt;wishLine.textContent='你的愿望是：'+txt+' —— 记好啦，接下来吹灭蜡烛，把它封进星星里。';holdWrap.classList.add('show');document.getElementById('blowBtn').classList.add('show');refreshCakeHint();sndItem();}
+function setWish(txt){wishPicked=txt;wishLine.textContent='你的愿望是：'+txt+' —— 记好啦。想好了就点「许完了」，吹灭蜡烛，把它封进星星里。';document.getElementById('blowBtn').classList.add('show');refreshCakeHint();sndItem();}
 document.querySelectorAll('#wishChoices button').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('#wishChoices button').forEach(function(x){x.classList.remove('picked');});b.classList.add('picked');setWish(b.getAttribute('data-wish'));});});
 document.getElementById('wishCustomBtn').addEventListener('click',function(){var v=document.getElementById('wishInput').value.trim();if(!v){toast('先写下你的愿望，再点按钮');return;}document.querySelectorAll('#wishChoices button').forEach(function(x){x.classList.remove('picked');});setWish(v);});
-var holdRAF=null,holdStart=0;
-function holdTick(){var p=Math.min((Date.now()-holdStart)/1600,1);holdBar.style.width=(p*100)+'%';if(p>=1){holdRAF=null;holdBar.style.width='0%';blowOut();}else holdRAF=requestAnimationFrame(holdTick);}
-function cancelHold(){if(holdRAF){cancelAnimationFrame(holdRAF);holdRAF=null;holdBar.style.width='0%';}}
-function tryStartHold(){if(allLit&&!blown&&songDone&&wishPicked){holdStart=Date.now();if(!holdRAF)holdRAF=requestAnimationFrame(holdTick);}else if(allLit&&!blown&&songDone&&!wishPicked){toast('先许个愿，再吹蜡烛');}else if(allLit&&!blown&&!songDone){toast('等生日歌唱完，先许愿，再吹蜡烛');}}
+/* 许完愿不用按住：点一下「许完了」，蜡烛就吹灭 */
 var blowBtn=document.getElementById('blowBtn');
-blowBtn.addEventListener('pointerdown',function(e){e.preventDefault();tryStartHold();});
-['pointerup','pointerleave','pointercancel'].forEach(function(ev){blowBtn.addEventListener(ev,cancelHold);});
+blowBtn.addEventListener('click',function(){
+ if(blown)return;
+ if(!songDone){toast('等生日歌唱完，先许愿，再点「许完了」');return;}
+ if(!wishPicked){toast('先许个愿，再点「许完了」');return;}
+ blowOut();
+});
 function blowOut(){
- blown=true;holdWrap.classList.remove('show');document.getElementById('blowBtn').classList.remove('show');
+ blown=true;document.getElementById('blowBtn').classList.remove('show');
  candleEls.forEach(function(c,idx){setTimeout(function(){c.classList.remove('lit');c.classList.add('smoke');tone(420-idx*40,0.35,'triangle',0.03,0,140);},idx*160);});
  setTimeout(function(){
    lightsOff=false;s4El.classList.remove('lights-off');
@@ -981,7 +989,7 @@ function blowOut(){
  },5*160+250);
  refreshCakeHint();
 }
-relightBtn.addEventListener('click',function(){litCount=0;allLit=false;blown=false;songDone=false;wishPicked=null;lightsOff=false;s4El.classList.remove('lights-off');candleEls.forEach(function(c){c.classList.remove('lit');c.classList.remove('smoke');});document.querySelectorAll('#wishChoices button').forEach(function(x){x.classList.remove('picked');});document.getElementById('wishChoices').classList.remove('show');document.getElementById('wishCustom').classList.remove('show');document.getElementById('blowBtn').classList.remove('show');document.getElementById('wishInput').value='';wishLine.textContent='';wishRealized.classList.remove('show');this.style.display='none';holdWrap.classList.remove('show');blessingLabel.textContent='第 1 根蜡烛的祝福';blessingText.textContent='点亮第一根蜡烛，祝福就会出现在这里。';blessingCount.textContent='已点亮 0 / 5 · 还差 5 根';refreshCakeHint();sndPop();});
+relightBtn.addEventListener('click',function(){litCount=0;allLit=false;blown=false;songDone=false;wishPicked=null;lightsOff=false;s4El.classList.remove('lights-off');candleEls.forEach(function(c){c.classList.remove('lit');c.classList.remove('smoke');});document.querySelectorAll('#wishChoices button').forEach(function(x){x.classList.remove('picked');});document.getElementById('wishChoices').classList.remove('show');document.getElementById('wishCustom').classList.remove('show');document.getElementById('blowBtn').classList.remove('show');document.getElementById('wishInput').value='';wishLine.textContent='';wishRealized.classList.remove('show');this.style.display='none';blessingLabel.textContent='第 1 根蜡烛的祝福';blessingText.textContent='点亮第一根蜡烛，祝福就会出现在这里。';blessingCount.textContent='已点亮 0 / 5 · 还差 5 根';refreshCakeHint();sndPop();});
 document.getElementById('songBtn').addEventListener('click',function(){if(!allLit){toast('先把五根蜡烛一根根点亮，关灯后再唱更有气氛');return;}playSong();});
 document.getElementById('toS5').addEventListener('click',function(){sndPop();show('s5');});
 refreshCakeHint();
