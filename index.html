@@ -154,12 +154,9 @@ canvas{display:block;width:100%;height:100%}
 .overlay p{margin:0;color:#ddd2f2;font-size:13.5px;line-height:1.8;max-width:290px}
 .overlay .howto{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 .overlay .howto span{font-size:11.5px;background:#241a3f;border:2px solid #574a80;padding:4px 9px;font-weight:700}
-.story-line{min-height:0;margin-top:8px;padding:10px 13px 8px}
-.story-line p{min-height:40px}
-
-/* 切水果三层信息分工：① 顶部信息栏占自己的一行（在画面上方，不覆盖任何东西），
+/* 切水果信息分工：① 顶部信息栏占自己的一行（在画面上方，不覆盖任何东西），
    显示切到的水果是什么元素、藏着哪段回忆，同一种切到 2 次就拼出完整故事；
-   ② 画面中间不弹任何浮层，绝不挡水果；③ 切到的台词写在画面下方的对话框里 */
+   ② 画面中间不弹任何浮层，绝不挡水果；③ 画面下方不再放对话框（和顶部信息重复，已去掉） */
 .fruit-info{flex:none;height:86px;overflow:hidden;margin:0 0 8px;background:var(--panel);border:3px solid var(--edge);box-shadow:4px 4px 0 rgba(0,0,0,.3);padding:8px 11px 9px}
 .fruit-info .fi-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .fruit-info .fi-name{font-size:13.5px;font-weight:900;color:#ffd9e6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -354,7 +351,7 @@ canvas{display:block;width:100%;height:100%}
 #s4 .cake-steps span{padding:4px 2px}
 #s4 .lyrics div{font-size:12.5px;padding:0}
 #s4 .head{margin-bottom:4px}
-@media (max-height:760px){.duo{max-width:324px}h1.title{font-size:26px;margin:6px 0 2px}.rpg{min-height:76px}.rpg p{min-height:44px;font-size:14px}.canvas-box{min-height:150px}.story-line p{min-height:32px}#s2 .head{margin-bottom:4px}.fruit-info{height:78px;padding:6px 10px 7px}.fruit-info .fi-body{font-size:11.5px;line-height:1.55}}
+@media (max-height:760px){.duo{max-width:324px}h1.title{font-size:26px;margin:6px 0 2px}.rpg{min-height:76px}.rpg p{min-height:44px;font-size:14px}.canvas-box{min-height:150px}#s2 .head{margin-bottom:4px}.fruit-info{height:78px;padding:6px 10px 7px}.fruit-info .fi-body{font-size:11.5px;line-height:1.55}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -424,10 +421,6 @@ canvas{display:block;width:100%;height:100%}
     <canvas id="cv" aria-label="少年宫电子大屏幕上的切水果游戏区域"></canvas>
     <div class="guide-hint" id="guideHint">👆 划一下，切开它！</div>
   </div>
-  <button class="rpg story-line" id="fruitTalk" aria-label="切水果时说的话">
-    <span class="who purple" id="fruitWho">紫微星</span>
-    <p id="fruitText" style="min-height:44px">水果飞上来了——划一下试试，我在你身后看着。</p>
-  </button>
 </div>
 <div class="screen-foot">
   <button class="btn gold locked" id="toS3" aria-disabled="true">先切满 24 颗 ▶</button>
@@ -859,11 +852,9 @@ var fruits=[],parts=[],halves=[],trail=[];
 var score=0,combo=0,playing=false,spawnT=null,rafId=null,lastTime=0,gotItems={};
 var slicedKinds={};
 var scoreEl=document.getElementById('score'),progBar=document.getElementById('progBar'),finaleBtn=document.getElementById('toS3');
-var fruitWho=document.getElementById('fruitWho'),fruitText=document.getElementById('fruitText');
 var slots=document.querySelectorAll('#pocket .slot');
-function fruitSay(L){fruitWho.textContent=L.who;fruitWho.className='who '+L.cls;fruitText.textContent=L.text;}
 /* 顶部信息栏：切到水果就更新这里——只占画面上方自己的一行，不覆盖水果、不压字；
-   画面中间永远不弹东西；台词归下面的对话框，三处各管一件事 */
+   画面中间永远不弹东西；画面下方也不再放对话框，信息只走这一条 */
 var fiEl=document.getElementById('fruitInfo'),fiName=document.getElementById('fiName'),fiCount=document.getElementById('fiCount'),fiBody=document.getElementById('fiBody');
 function fruitInfoPop(){/* 不再弹跳：信息条只原地换字，动效留给水果 */}
 function fruitInfoShow(fr){
@@ -882,17 +873,17 @@ function fruitInfoBomb(){
 }
 var kindBag=[];
 function nextKind(){if(!kindBag.length){kindBag=[0,1,2,3,4,5,6];for(var i=kindBag.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=kindBag[i];kindBag[i]=kindBag[j];kindBag[j]=t;}}return FRUITS[kindBag.pop()];}
-function spawn(){if(!playing||fruits.length>=3)return;var isBomb=Math.random()<0.10;var f=nextKind();var sc=Math.max(W/760,0.55);fruits.push({x:W*(0.2+Math.random()*0.6),y:H+56,vx:(Math.random()-0.5)*W*0.07,vy:-(H*1.04+Math.random()*H*0.10),f:f,bomb:isBomb,sliced:false,scale:sc,seed:Math.random()*10});}
+function spawn(){if(!playing||fruits.length>=4)return;var isBomb=Math.random()<0.10;var f=nextKind();var sc=Math.max(W/760,0.55);fruits.push({x:W*(0.2+Math.random()*0.6),y:H+56,vx:(Math.random()-0.5)*W*0.07,vy:-(H*1.17+Math.random()*H*0.12),f:f,bomb:isBomb,sliced:false,scale:sc,seed:Math.random()*10});}
 function pxCircle(cx,cy,r,co,ci,seed){var cell=Math.max(4,Math.round(r/5.5));var x0=Math.floor((cx-r)/cell)*cell,y0=Math.floor((cy-r)/cell)*cell;for(var x=x0;x<cx+r;x+=cell){for(var y=y0;y<cy+r;y+=cell){var dx=x+cell/2-cx,dy=y+cell/2-cy,d=Math.sqrt(dx*dx+dy*dy);if(d>r)continue;var j=((Math.sin((x+seed*97)*12.9898)*43758.5453)%1+1)%1;if(d>r*0.94&&j<0.45)continue;ctx.fillStyle=(d>r*0.72)?co:ci;ctx.fillRect(x,y,cell,cell);}}}
 function drawFruit(fr){var r=fr.f.r*fr.scale;if(fr.bomb){pxCircle(fr.x,fr.y,r*0.8,'#171221','#332a4a',fr.seed);ctx.fillStyle='#ffb52e';ctx.fillRect(fr.x+r*0.28,fr.y-r*0.92,7,7);ctx.fillRect(fr.x+r*0.14,fr.y-r*0.8,6,6);ctx.fillStyle='rgba(255,255,255,.5)';ctx.fillRect(fr.x-r*0.34,fr.y-r*0.34,8,8);}else{pxCircle(fr.x,fr.y,r,fr.f.c1,fr.f.c2,fr.seed);ctx.fillStyle='#2e7d3a';var ls=r*0.3;ctx.fillRect(fr.x-ls*0.2,fr.y-r-ls*0.55,ls,ls*0.55);ctx.fillStyle='rgba(255,255,255,.45)';ctx.fillRect(fr.x-r*0.36,fr.y-r*0.4,r*0.2,r*0.2);}}
 function drawHalf(h){ctx.save();ctx.translate(h.x,h.y);ctx.rotate(h.rot);var cell=Math.max(4,Math.round(h.r/5.5));for(var x=-h.r;x<h.r;x+=cell){for(var y=-h.r;y<h.r;y+=cell){var dx=x+cell/2,dy=y+cell/2,d=Math.sqrt(dx*dx+dy*dy);if(d>h.r)continue;var below=(h.side===0)?(dy>-2):(dy<2);if(!below)continue;ctx.fillStyle=(d>h.r*0.72)?h.c1:h.c2;ctx.fillRect(x,y,cell,cell);}}ctx.restore();}
 function burst(x,y,color,n){for(var i=0;i<(n||10);i++){var a=Math.random()*6.28,sp=W*0.05+Math.random()*W*0.11;parts.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-H*0.12,life:1,c:color,r:3+Math.random()*4,star:Math.random()<0.3});}}
-/* 收到口袋物品不再弹任何浮层盖住画面：只点亮口袋格子，在下方对话框里说一句 */
-function showItem(it,idx){slots[idx].textContent=it.icon;slots[idx].classList.add('got');sndItem();fruitSay({who:'粉晨星',cls:'',text:it.icon+' 口袋 +1 · '+it.name+'——'+it.sub});}
-function loop(ts){if(!playing)return;var dt=Math.min((ts-lastTime)/1000,0.05)||0.016;lastTime=ts;var G=H*1.12;ctx.clearRect(0,0,W,H);ctx.fillStyle='rgba(255,255,255,.4)';for(var i=0;i<20;i++){ctx.fillRect((i*97)%W,(i*57)%(H*0.5),4,4);}var i2,fr,p,h;for(i2=fruits.length-1;i2>=0;i2--){fr=fruits[i2];fr.vy+=G*dt;fr.x+=fr.vx*dt;fr.y+=fr.vy*dt;if(fr.y>H+90){fruits.splice(i2,1);if(!fr.bomb)combo=0;continue;}drawFruit(fr);}for(i2=parts.length-1;i2>=0;i2--){p=parts[i2];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=H*0.55*dt;p.life-=0.9*dt;if(p.life<=0){parts.splice(i2,1);continue;}ctx.save();ctx.globalAlpha=Math.max(p.life,0);ctx.fillStyle=p.c;if(p.star){ctx.fillRect(p.x-p.r,p.y-1.5,p.r*2,3);ctx.fillRect(p.x-1.5,p.y-p.r,3,p.r*2);}else{ctx.fillRect(p.x-p.r/2,p.y-p.r/2,p.r,p.r);}ctx.restore();}for(i2=halves.length-1;i2>=0;i2--){h=halves[i2];h.x+=h.vx*dt;h.y+=h.vy*dt;h.vy+=H*1.0*dt;h.rot+=h.vr*dt;if(h.y>H+80){halves.splice(i2,1);continue;}drawHalf(h);}if(trail.length>1){ctx.save();ctx.fillStyle='rgba(190,235,255,.95)';for(var t2=0;t2<trail.length;t2++){var pt=trail[t2];var szz=3+(t2/trail.length)*8;ctx.fillRect(pt.x-szz/2,pt.y-szz/2,szz,szz);}ctx.restore();}rafId=requestAnimationFrame(loop);}
-function sliceFruit(fr){var idx=fruits.indexOf(fr);if(idx<0)return;fruits.splice(idx,1);if(fr.bomb){combo=0;sndBomb();burst(fr.x,fr.y,'#574b6e',14);fruitSay(pickBombLine());fruitInfoBomb();box.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:240});return;}score++;combo++;sndSlice();var gh=document.getElementById('guideHint');if(gh)gh.classList.add('hide');slicedKinds[fr.f.name]=(slicedKinds[fr.f.name]||0)+1;if(combo%5===0)sndPop();var rr=fr.f.r*fr.scale;halves.push({x:fr.x,y:fr.y,vx:-W*0.13,vy:-H*0.26,r:rr,c1:fr.f.c1,c2:fr.f.c2,rot:0,vr:-1.6,side:0});halves.push({x:fr.x,y:fr.y,vx:W*0.13,vy:-H*0.26,r:rr,c1:fr.f.c1,c2:fr.f.c2,rot:0,vr:1.6,side:1});burst(fr.x,fr.y,fr.f.c1,10);burst(fr.x,fr.y,'#ffd166',4);fruitSay(pickFruitLine(fr.f));fruitInfoShow(fr);updateHUD();checkItems();saveProgress();}
+/* 收到口袋物品不再弹任何浮层盖住画面：只点亮口袋格子（下方对话框已去掉，不再另说一句） */
+function showItem(it,idx){slots[idx].textContent=it.icon;slots[idx].classList.add('got');sndItem();}
+function loop(ts){if(!playing)return;var dt=Math.min((ts-lastTime)/1000,0.05)||0.016;lastTime=ts;var G=H*1.30;ctx.clearRect(0,0,W,H);ctx.fillStyle='rgba(255,255,255,.4)';for(var i=0;i<20;i++){ctx.fillRect((i*97)%W,(i*57)%(H*0.5),4,4);}var i2,fr,p,h;for(i2=fruits.length-1;i2>=0;i2--){fr=fruits[i2];fr.vy+=G*dt;fr.x+=fr.vx*dt;fr.y+=fr.vy*dt;if(fr.y>H+90){fruits.splice(i2,1);if(!fr.bomb)combo=0;continue;}drawFruit(fr);}for(i2=parts.length-1;i2>=0;i2--){p=parts[i2];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=H*0.55*dt;p.life-=0.9*dt;if(p.life<=0){parts.splice(i2,1);continue;}ctx.save();ctx.globalAlpha=Math.max(p.life,0);ctx.fillStyle=p.c;if(p.star){ctx.fillRect(p.x-p.r,p.y-1.5,p.r*2,3);ctx.fillRect(p.x-1.5,p.y-p.r,3,p.r*2);}else{ctx.fillRect(p.x-p.r/2,p.y-p.r/2,p.r,p.r);}ctx.restore();}for(i2=halves.length-1;i2>=0;i2--){h=halves[i2];h.x+=h.vx*dt;h.y+=h.vy*dt;h.vy+=H*1.0*dt;h.rot+=h.vr*dt;if(h.y>H+80){halves.splice(i2,1);continue;}drawHalf(h);}if(trail.length>1){ctx.save();ctx.fillStyle='rgba(190,235,255,.95)';for(var t2=0;t2<trail.length;t2++){var pt=trail[t2];var szz=3+(t2/trail.length)*8;ctx.fillRect(pt.x-szz/2,pt.y-szz/2,szz,szz);}ctx.restore();}rafId=requestAnimationFrame(loop);}
+function sliceFruit(fr){var idx=fruits.indexOf(fr);if(idx<0)return;fruits.splice(idx,1);if(fr.bomb){combo=0;sndBomb();burst(fr.x,fr.y,'#574b6e',14);fruitInfoBomb();box.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:240});return;}score++;combo++;sndSlice();var gh=document.getElementById('guideHint');if(gh)gh.classList.add('hide');slicedKinds[fr.f.name]=(slicedKinds[fr.f.name]||0)+1;if(combo%5===0)sndPop();var rr=fr.f.r*fr.scale;halves.push({x:fr.x,y:fr.y,vx:-W*0.13,vy:-H*0.26,r:rr,c1:fr.f.c1,c2:fr.f.c2,rot:0,vr:-1.6,side:0});halves.push({x:fr.x,y:fr.y,vx:W*0.13,vy:-H*0.26,r:rr,c1:fr.f.c1,c2:fr.f.c2,rot:0,vr:1.6,side:1});burst(fr.x,fr.y,fr.f.c1,10);burst(fr.x,fr.y,'#ffd166',4);fruitInfoShow(fr);updateHUD();checkItems();saveProgress();}
 function updateHUD(){scoreEl.textContent=Math.min(score,TARGET);progBar.style.width=Math.min(score/TARGET*100,100)+'%';if(finaleBtn.classList.contains('locked')){finaleBtn.textContent=score>0?('还差 '+(TARGET-score)+' 颗 · 继续切 ▶'):'先切满 24 颗 ▶';}}
-function checkItems(){for(var i=0;i<ITEMS.length;i++){if(score>=ITEMS[i].at&&!gotItems[i]){gotItems[i]=true;showItem(ITEMS[i],i);}}if(score>=TARGET&&finaleBtn.classList.contains('locked')){setLocked(finaleBtn,false);finaleBtn.classList.add('pulse');fruitWho.textContent='紫微星';fruitWho.className='who purple';fruitText.textContent='口袋装满啦——去看看这一路，蛋糕在等你。';sndUnlock();}}
+function checkItems(){for(var i=0;i<ITEMS.length;i++){if(score>=ITEMS[i].at&&!gotItems[i]){gotItems[i]=true;showItem(ITEMS[i],i);}}if(score>=TARGET&&finaleBtn.classList.contains('locked')){setLocked(finaleBtn,false);finaleBtn.classList.add('pulse');sndUnlock();}}
 /* —— 切水果进度存档：切了多少颗、口袋里收了什么，都记在这台设备上。
    下次打开这一站，直接恢复上次的进度接着切，不从 0 开始、不用重新玩；
    存档读不到（比如换了浏览器）时就按新的一局开始，游戏照样能玩，不会卡住。 —— */
@@ -910,7 +901,6 @@ function loadProgress(){
  updateHUD();checkItems();
  if(score>0){
   var gh=document.getElementById('guideHint');if(gh)gh.classList.add('hide');
-  if(score<TARGET){fruitWho.textContent='紫微星';fruitWho.className='who purple';fruitText.textContent='接着切——还差 '+(TARGET-score)+' 颗，划一下就继续。';}
  }
 }
 loadProgress();
@@ -928,7 +918,7 @@ function enterGame(){
  ac();startBGM();fitCanvas();updateHUD();
  /* 打开这一站就直接能划切：哪怕已经切满，也能继续切着玩，主按钮保持解锁 */
  playing=true;lastTime=performance.now();
- clearInterval(spawnT);spawnT=setInterval(spawn,1150);
+ clearInterval(spawnT);spawnT=setInterval(spawn,980);
  if(!gameStarted){gameStarted=true;spawn();}
  cancelAnimationFrame(rafId);rafId=requestAnimationFrame(loop);
 }
